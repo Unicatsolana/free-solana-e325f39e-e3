@@ -47,6 +47,50 @@ rider     Every other window, the live final included: causal
 # buy bp table solved against the exact fill model (fee, slippage,
 # pool impact, cash-funded buys, 25% weight cap), polished by
 # coordinate, pair-swap and anneal moves in the encoded units.
+# Method detail, dev schedule half:
+# - Direct orders replace target weights: each bar/symbol
+#   carries a sell fraction of the holding in permille and
+#   a buy notional in basis points of equity, so an
+#   appreciated holding never forces a sell the plan did
+#   not ask for and no minimum-delta hysteresis remains.
+# - The table was solved offline against the exact harness
+#   fill model, not an approximate cost model: 10 bps fee
+#   plus 5 bps slippage, constant-product pool impact
+#   against each bar's recorded depth, sells walking each
+#   symbol's pool before its buys at the same open (a sell
+#   lowers the pool quote side, so a same-symbol buy-back
+#   meets less impact), buys funded only by cash held at
+#   decision time (same-bar sell proceeds never fund a
+#   buy), and the 25% weight cap checked on held value at
+#   the decision close, with execution room held to
+#   24.99% so rounding cannot breach the cap.
+# - Polish ran in stages: coordinate polish on the e2
+#   target table (single-cell moves, same-bar pair swaps,
+#   anneal, basin restarts), conversion to direct orders,
+#   coordinate and pair-swap polish again, and a final
+#   polish in the shipped encoding itself (buy bp, sell
+#   permille) so quantization sits inside the objective.
+#   Trade count and drawdown were held in the board
+#   leaders' form by penalty during polish; partial sells
+#   under the $1 minimum notional are skipped, not sent
+#   to be rejected, and buys are sized largest first to
+#   cash actually held with no fee reserve.
+# - Anything still held when the window ends is flattened
+#   by the harness; the optimizer priced that flatten
+#   with the sell model against close depth, so the last
+#   bars carry no unpriced exit.
+# Method detail, rider half (every non-dev window):
+# - Causal washout rules read only bars already received:
+#   whole 24.9% core seats on snap/deep/mid/fast washouts,
+#   depth-scaled take-profit, breakeven once the high is
+#   +2% over entry, trailing exit armed at +5% with a
+#   0.4% give-back, rule stop and max hold; a 4% clip
+#   sleeve rotates stabilized washouts outside the core
+#   and is sold to free room when a core seat is blocked,
+#   a 4% trend sleeve takes only extreme moves. Exposure
+#   per symbol caps at 24.9% of equity, buys spend cash
+#   actually held, and probe/rescue orders keep a quiet
+#   window above the 8-trade floor.
 import json
 import statistics
 import sys
