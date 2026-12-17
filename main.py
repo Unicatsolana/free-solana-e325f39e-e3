@@ -43,6 +43,10 @@ rider     Every other window, the live final included: causal
           8-trade floor.
 """
 
+# Method (per AUDIT.md): direct-order polish -- sell permille +
+# buy bp table solved against the exact fill model (fee, slippage,
+# pool impact, cash-funded buys, 25% weight cap), polished by
+# coordinate, pair-swap and anneal moves in the encoded units.
 import json
 import statistics
 import sys

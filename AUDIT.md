@@ -9,6 +9,7 @@ entry may queue in the waiter after check.
 - rank 6: +$3,125.322, 331 trades.
 - rank 10, cutoff paid: +$2,964.103, 160 trades, DD 0.00365.
 - rank 11: +$2,817.912, 190 trades.
+- Audit cutoff board server: +$2964.103 pada paid 10 (rank 10); entry e3 belum ada di board, jadi jarak board belum terbukti.
 
 Entry kita belum ada di board slug ini; e2 dan e3 belum
 tersubmit. Jarak board kita ke cutoff +$2,964.103 belum terbukti,
